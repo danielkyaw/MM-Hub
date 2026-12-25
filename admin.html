@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MM Hub v4 — Admin Console</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#0f172a; color:#f8fafc; margin:0; padding:16px; }
+    .wrap { max-width:800px; margin:0 auto; }
+    .card { background:#1e293b; border:1px solid #334155; border-radius:16px; padding:18px; margin-bottom:14px; }
+    input { width:100%; padding:10px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; margin:6px 0 10px; box-sizing:border-box; }
+    button { padding:8px 12px; border-radius:10px; border:none; background:#7c3aed; color:#fff; font-weight:700; cursor:pointer; }
+    .btn-r { background:#dc2626; }
+    .item { padding:10px; border-radius:10px; background:#0f172a; border:1px solid #334155; margin-top:8px; font-size:13px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>🛡️ MM Hub v4 — Admin Full Control</h1>
+      <p style="font-size:12px;color:#fbbf24;">Manage Categories, Verify Badges, Review Moderation, Slip Approvals, and Escrow Disputes.</p>
+    </div>
+    <div class="card">
+      <h3>1. Add Category (Auto-creates Home Section)</h3>
+      <div style="display:flex;gap:8px;">
+        <input id="cIcon" placeholder="Icon 🎮" style="max-width:100px;" />
+        <input id="cName" placeholder="Category Name" />
+      </div>
+      <button onclick="addCat()">+ Add Category</button>
+      <div id="catList"></div>
+    </div>
+    <div class="card">
+      <h3>2. Shops — Grant Verified / Diamond Badge</h3>
+      <div id="shopList"></div>
+    </div>
+    <div class="card">
+      <h3>3. Review Moderation (Hide / Restore)</h3>
+      <div id="revList"></div>
+    </div>
+    <div class="card">
+      <h3>4. Plan Upgrade Requests</h3>
+      <div id="upgList"></div>
+    </div>
+    <div class="card">
+      <h3>5. Escrow Orders & Disputes</h3>
+      <div id="escList"></div>
+    </div>
+  </div>
+  <script src="/config.js"></script>
+  <script>
+    function load() {
+      const cats = JSON.parse(localStorage.getItem('mm_cats_v4') || 'null') || window.MM_CONFIG.defaultCategories;
+      const shops = JSON.parse(localStorage.getItem('mm_shops_v4') || '[]');
+      const ratings = JSON.parse(localStorage.getItem('mm_ratings_v4') || '{}');
+      const upgs = JSON.parse(localStorage.getItem('mm_upgrades_v4') || '[]');
+      const escs = JSON.parse(localStorage.getItem('mm_escrows_v4') || '[]');
+
+      document.getElementById('catList').innerHTML = cats.map(c => `<div class="item"><span>${c.icon} ${c.name}</span><span>${c.id}</span></div>`).join('');
+      document.getElementById('shopList').innerHTML = shops.length
+        ? shops.map(s => `<div class="item">
+            <span><b>${s.name}</b> (${s.category}) • Motion: <b>${s.logoMotion || 'none'}</b> • Badge: <b>${s.badge || 'None'}</b></span>
+            <div style="display:flex;gap:5px;">
+              <button onclick="setBadge('${s.id}','Verified')">Verify</button>
+              <button style="background:#d97706;" onclick="setBadge('${s.id}','Diamond')">Diamond</button>
+              <button class="btn-r" onclick="setBadge('${s.id}','')">Clear</button>
+            </div>
+          </div>`).join('')
+        : '<small style="color:#94a3b8;">No shops yet.</small>';
+
+      const flatReviews = [];
+      Object.entries(ratings).forEach(([shopId, arr]) => (arr || []).forEach((r, idx) => flatReviews.push({ shopId, idx, ...r })));
+      document.getElementById('revList').innerHTML = flatReviews.length
+        ? flatReviews.map(r => `<div class="item">
+            <span><b>${r.user}</b> (⭐ ${r.score}/5): ${r.comment || '(No text)'} — <b>${r.hidden ? 'HIDDEN' : 'VISIBLE'}</b></span>
+            <button class="btn-r" onclick="toggleReview('${r.shopId}',${r.idx})">${r.hidden ? 'Restore' : 'Hide'}</button>
+          </div>`).join('')
+        : '<small style="color:#94a3b8;">No reviews yet.</small>';
+
+      document.getElementById('upgList').innerHTML = upgs.length
+        ? upgs.map(u => `<div class="item"><span>${u.user} → <b>${u.plan}</b> (${u.method}) Ref: ${u.ref} | Slip: ${u.slip}</span><span>${u.status}</span></div>`).join('')
+        : '<small style="color:#94a3b8;">No requests yet.</small>';
+      document.getElementById('escList').innerHTML = escs.length
+        ? escs.map(e => `<div class="item"><span>${e.item} — ${e.finalPay.toLocaleString()} MMK | Fee(2%): ${e.fee.toLocaleString()} | Slip: ${e.slip} ${e.dispute ? '<br/><b style="color:#f87171;">Dispute: '+e.dispute+'</b>' : ''}</span><span>${e.status}</span></div>`).join('')
+        : '<small style="color:#94a3b8;">No escrow orders yet.</small>';
+    }
+    function addCat() {
+      const name = document.getElementById('cName').value.trim();
+      if (!name) return;
+      const cats = JSON.parse(localStorage.getItem('mm_cats_v4') || 'null') || window.MM_CONFIG.defaultCategories;
+      cats.push({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, icon: document.getElementById('cIcon').value.trim() || '📦' });
+      localStorage.setItem('mm_cats_v4', JSON.stringify(cats));
+      document.getElementById('cName').value = ''; load();
+    }
+    function setBadge(id, badge) {
+      const shops = JSON.parse(localStorage.getItem('mm_shops_v4') || '[]');
+      const s = shops.find(x => x.id === id);
+      if (s) { s.badge = badge; localStorage.setItem('mm_shops_v4', JSON.stringify(shops)); load(); }
+    }
+    function toggleReview(shopId, idx) {
+      const ratings = JSON.parse(localStorage.getItem('mm_ratings_v4') || '{}');
+      if (ratings[shopId] && ratings[shopId][idx]) {
+        ratings[shopId][idx].hidden = !ratings[shopId][idx].hidden;
+        localStorage.setItem('mm_ratings_v4', JSON.stringify(ratings)); load();
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

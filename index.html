@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MM Hub</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#6d28d9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="/icons/icon.svg" />
+  <style>
+    :root {
+      --bg: #f6f4ff; --surface: #ffffff; --primary: #6d28d9; --primary-2: #7c3aed;
+      --green: #10b981; --amber: #d97706; --red: #dc2626;
+      --kpay: #0056b3; --wave: #f59e0b;
+      --text: #1e1b4b; --muted: #64748b; --border: #e5e7eb;
+      --shadow: 0 4px 18px rgba(109, 40, 217, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Myanmar", sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.45;
+      -webkit-user-select: none; user-select: none;
+    }
+    input, textarea, select { -webkit-user-select: text; user-select: text; }
+    img, video { pointer-events: none; -webkit-user-drag: none; }
+    .app { width: 100%; max-width: 980px; margin: 0 auto; padding: 12px 14px 64px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 2px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary-2), #4f46e5);
+      color: #fff; font-weight: 800; font-size: 18px; display: grid; place-items: center;
+      box-shadow: 0 6px 14px rgba(109,40,217,0.22);
+    }
+    .brand-name { font-size: 19px; font-weight: 800; color: #312e81; }
+    .tag { font-size: 11px; color: var(--muted); display: block; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 7px 10px;
+      border-radius: 999px; background: #fff; border: 1px solid var(--border);
+      font-size: 12px; font-weight: 700; color: #312e81; box-shadow: var(--shadow);
+    }
+    .btn { border: none; cursor: pointer; font-weight: 700; font-size: 13px; border-radius: 999px; padding: 9px 14px; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary-2), var(--primary)); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid #ddd6fe; }
+    .btn-soft { background: #ede9fe; color: var(--primary); border-radius: 12px; padding: 9px 12px; width: 100%; }
+    .search-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+    .search-input {
+      flex: 1; padding: 12px 16px; border-radius: 999px; border: 1px solid #ddd6fe;
+      background: #fff; font-size: 14px; outline: none; box-shadow: var(--shadow);
+    }
+    .reward-banner {
+      margin-top: 14px; padding: 16px 18px; border-radius: 22px;
+      background: linear-gradient(120deg, #7c3aed, #5b21b6); color: #fff;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .reward-banner h2 { font-size: 15px; font-weight: 800; }
+    .reward-banner p { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+    .cat-box { margin-top: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 14px; box-shadow: var(--shadow); }
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (min-width: 640px) { .cat-grid { grid-template-columns: repeat(6, 1fr); } }
+    .cat-item { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 11px 6px; border-radius: 16px; background: #faf9ff; border: 1px solid transparent; cursor: pointer; }
+    .cat-item.active { background: #ede9fe; border-color: #c4b5fd; }
+    .cat-icon { width: 42px; height: 42px; border-radius: 14px; background: #fff; display: grid; place-items: center; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .cat-label { font-size: 12px; font-weight: 700; color: #312e81; text-align: center; }
+    .sec-head { margin: 22px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sec-head h2 { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 12px; }
+    .shop-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 15px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+    .shop-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    /* Motion Logo Frame & Animation Presets */
+    .logo-frame {
+      position: relative; width: 52px; height: 52px; border-radius: 15px;
+      background: #ede9fe; color: var(--primary); font-weight: 800; font-size: 15px;
+      display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
+      border: 1.5px solid #ddd6fe;
+    }
+    .logo-frame img, .logo-frame video { width: 100%; height: 100%; object-fit: cover; }
+    .motion-pulse { animation: mmPulse 2.2s ease-in-out infinite; }
+    .motion-float { animation: mmFloat 2.8s ease-in-out infinite; }
+    .motion-orbit { animation: mmOrbit 6s linear infinite; }
+    .motion-shine::after {
+      content: ""; position: absolute; inset: -40%; width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent);
+      transform: rotate(25deg); animation: mmShine 2.6s ease-in-out infinite;
+    }
+    @keyframes mmPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    @keyframes mmFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes mmOrbit { 0% { box-shadow: 0 0 0 0 rgba(124,58,237,0.45); } 50% { box-shadow: 0 0 0 6px rgba(124,58,237,0); } 100% { box-shadow: 0 0 0 0 rgba(124,58,237,0); } }
+    @keyframes mmShine { 0% { left: -60%; } 100% { left: 130%; } }
+
+    .badge-row { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .b-verified { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #ede9fe; color: #6d28d9; }
+    .b-diamond { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #fef3c7; color: #b45309; }
+    .b-free { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #ecfdf5; color: #047857; }
+    .b-paid { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #fff1f2; color: #be123c; }
+    .b-drm { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #f1f5f9; color: #334155; }
+    .empty-state { grid-column: 1 / -1; background: #fff; border: 1.5px dashed #ddd6fe; border-radius: 20px; padding: 24px 18px; text-align: center; color: var(--muted); font-size: 13px; }
+    .order-item { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 10px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .review-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 12px; }
+    .buyer-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #dcfce7; color: #166534; margin-left: 6px; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.58); backdrop-filter: blur(4px); z-index: 60; align-items: center; justify-content: center; padding: 14px; }
+    .modal-bg.open { display: flex; }
+    .modal { width: 100%; max-width: 465px; background: #fff; border-radius: 22px; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .modal h3 { font-size: 17px; margin-bottom: 8px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 14px; }
+    .plan-box { border: 1.5px solid #e5e7eb; border-radius: 14px; padding: 12px; margin-top: 8px; }
+    .plan-box.premium { border-color: #7c3aed; background: #faf5ff; }
+    .plan-box.diamond { border-color: #d97706; background: #fffbeb; }
+    .calc-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; font-size: 12px; margin-top: 10px; line-height: 1.6; }
+    .drm-viewer {
+      position: relative; background: #0f172a; color: #fff; border-radius: 14px;
+      padding: 22px 16px; text-align: center; overflow: hidden; margin-top: 10px;
+    }
+    .drm-watermark {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-size: 14px; font-weight: 800; color: rgba(255,255,255,0.16);
+      transform: rotate(-22deg); pointer-events: none; letter-spacing: 1px;
+    }
+    .pay-tabs { display: flex; gap: 8px; margin-top: 8px; }
+    .pay-tab { flex: 1; padding: 9px; border-radius: 10px; border: 1.5px solid #e2e8f0; background: #fff; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .pay-tab.kpay.active { border-color: var(--kpay); color: var(--kpay); background: #eff6ff; }
+    .pay-tab.wave.active { border-color: var(--wave); color: #b45309; background: #fffbeb; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e1b4b; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; display: none; z-index: 95; }
+    .stars { display: flex; gap: 6px; font-size: 24px; cursor: pointer; margin: 4px 0 8px; }
+    .stars span { color: #cbd5e1; }
+    .stars span.on { color: #f59e0b; }
+    .blur-protect { filter: blur(18px); }
+    .slip-preview { max-width: 100%; border-radius: 10px; margin-top: 6px; max-height: 120px; object-fit: cover; display: none; }
+    .logo-preview-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+  <!-- USER ONLY MODE -->
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">MM</div>
+        <div>
+          <span class="brand-name" id="appName">MM Hub</span>
+          <span class="tag" id="appTag">Motion Logos • Verified Reviews • Creator Paywall</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="pill" title="Your Points">💎 <span id="ptsDisplay">0.00</span></div>
+        <button class="btn btn-outline" onclick="openModal('ordersModal');renderOrders();">Orders</button>
+        <button class="btn btn-outline" onclick="openModal('planModal')">Plans</button>
+        <button id="authBtn" class="btn btn-primary" onclick="handleAuthClick()">Sign In</button>
+      </div>
+    </header>
+
+    <div class="search-row">
+      <input id="searchInput" class="search-input" type="search"
+        placeholder="ဆိုင်၊ Music၊ Video၊ IT Devices၊ Car Rental၊ Travel ရှာ..." oninput="renderAllSections()" />
+      <button class="btn btn-primary" onclick="openPostModal()">+ Post</button>
+    </div>
+
+    <section class="reward-banner">
+      <div>
+        <h2>🎁 နေ့စဉ် ကြော်ငြာကြည့် +0.01 Point</h2>
+        <p>Escrow ဝယ်တိုင်း 1,000 MMK = 10 Pts • Motion Logo & Review ပါဝင်ပြီး</p>
+      </div>
+      <button class="btn btn-green" onclick="claimDailyAd()">▶ ကြည့်မည် (+0.01)</button>
+    </section>
+
+    <section class="cat-box"><div id="catGrid" class="cat-grid"></div></section>
+
+    <!-- Best Selling (Verified Badge ONLY) -->
+    <div class="sec-head">
+      <h2>🏆 Best Selling (Verified Badge Only)</h2>
+      <span style="font-size:11px;color:var(--muted);">✅ Verified / 💎 Diamond သာ ပြသ</span>
+    </div>
+    <section id="bestSellerGrid" class="shop-grid"></section>
+
+    <!-- Auto-Categorized Sections -->
+    <div id="autoCategorySections"></div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-bg">
+    <div class="modal">
+      <h3 id="authTitle">Sign In</h3>
+      <div id="signupWrap" style="display:none;">
+        <label>Username</label><input id="uName" type="text" placeholder="Your name" />
+      </div>
+      <label>Email</label><input id="uEmail" type="email" placeholder="you@example.com" />
+      <label>Password (min 6 chars)</label><input id="uPass" type="password" placeholder="••••••" />
+      <button class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="submitAuth()" id="authSubmit">Sign In</button>
+      <button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="toggleAuthMode()" id="authSwitch">Create Account (Sign Up)</button>
+      <button class="btn" style="width:100%;margin-top:6px;background:transparent;color:var(--muted);" onclick="closeModal('authModal')">Close</button>
+    </div>
+  </div>
+
+  <!-- Plans Modal -->
+  <div id="planModal" class="modal-bg">
+    <div class="modal">
+      <h3>👑 Membership Plans</h3>
+      <div class="plan-box">
+        <strong>Free Plan</strong> — 0 MMK / month<br/>
+        <small style="color:var(--muted);">Motion Logo & Free/Preview တင်နိုင် (Best Selling တွင် Verified မပါဘဲ မပေါ်ပါ)</small>
+      </div>
+      <div class="plan-box premium">
+        <strong>Premium Plan</strong> — <strong>50,000 MMK / month</strong><br/>
+        <small style="color:var(--muted);">✅ Verified Badge • Best Selling တွင် ပါဝင်ခွင့် • Expanded Storage</small>
+        <button class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="selectPlan('premium', 50000)">Choose Premium</button>
+      </div>
+      <div class="plan-box diamond">
+        <strong>Diamond Plan</strong> — <strong>100,000 MMK / month</strong><br/>
+        <small style="color:var(--muted);">💎 Gold Diamond Badge • Best Selling ထိပ်ဆုံးဦးစားပေး • Priority Storage</small>
+        <button class="btn btn-amber" style="width:100%;margin-top:8px;" onclick="selectPlan('diamond', 100000)">Choose Diamond</button>
+      </div>
+      <div id="planPayBox" style="display:none;margin-top:10px;">
+        <div class="pay-tabs">
+          <button class="pay-tab kpay active" id="ptKpay" onclick="setPayMethod('kpay')">KBZPay</button>
+          <button class="pay-tab wave" id="ptWave" onclick="setPayMethod('wavepay')">WavePay</button>
+        </div>
+        <label>Transfer Ref No.</label>
+        <input id="planRef" placeholder="KBZPay / WavePay Ref No." />
+        <label>Upload Payment Slip (Screenshot)</label>
+        <input id="planSlip" type="file" accept="image/*" onchange="previewSlip(this, 'planSlipImg')" />
+        <img id="planSlipImg" class="slip-preview" />
+        <button class="btn btn-green" style="width:100%;margin-top:10px;" onclick="submitPlanUpgrade()">Submit Upgrade Request</button>
+      </div>
+      <button class="btn" style="width:100%;margin-top:10px;background:transparent;color:var(--muted);" onclick="closeModal('planModal')">Close</button>
+    </div>
+  </div>
+
+  <!-- Create Shop / Motion Logo Upload Modal -->
+  <div id="postModal" class="modal-bg">
+    <div class="modal">
+      <h3>Create Shop & Motion Logo</h3>
+      <div class="calc-box" id="quotaNotice"></div>
+      <label>Shop / Content Title</label><input id="sName" type="text" placeholder="e.g. Yangon Motion Studio" />
+      <label>Category (Auto-sectioned on Home)</label><select id="sCat"></select>
+
+      <label>Shop Logo (PNG, JPG, GIF, WebP, or Short MP4/WebM Motion)</label>
+      <input id="sLogoFile" type="file" accept="image/*,video/mp4,video/webm" onchange="handleLogoUpload(this)" />
+      <label>Motion Animation Effect</label>
+      <select id="sLogoMotion" onchange="updateLogoPreview()">
+        <option value="pulse">✨ Pulse (Zoom Breathe)</option>
+        <option value="float">🎈 Float (Gentle Lift)</option>
+        <option value="shine">⚡ Shine (Light Sweep)</option>
+        <option value="orbit">💫 Orbit (Glow Ring)</option>
+        <option value="none">Static (No Motion)</option>
+      </select>
+      <div class="logo-preview-row">
+        <div id="logoPreviewFrame" class="logo-frame motion-pulse">MM</div>
+        <div style="font-size:12px;color:var(--muted);">Live Motion Logo Preview (Platform Protected)</div>
+      </div>
+
+      <label>Access Type (Creator Paywall)</label>
+      <select id="sAccess" onchange="togglePaidFields()">
+        <option value="free">🌍 Free for Everyone (လူတိုင်း အခမဲ့ကြည့်နိုင်)</option>
+        <option value="paid_preview">🔒 Paid Content (Preview ပဲပြပြီး ငွေချေမှ ကြည့်ရ)</option>
+      </select>
+      <div id="paidFields" style="display:none;">
+        <label>Unlock Price (MMK)</label><input id="sPrice" type="number" min="0" value="5000" />
+        <label>Free Preview Text / Teaser</label><input id="sPreview" placeholder="ဥပမာ - 15-second teaser / intro..." />
+      </div>
+      <label>Estimated Extra Media Size (MB)</label><input id="sSizeMB" type="number" min="0" value="5" />
+      <label>Full Content / Description</label><textarea id="sDesc" rows="2" placeholder="အပြည့်အစုံ အကြောင်းအရာ"></textarea>
+      <label style="display:flex;align-items:center;gap:8px;color:var(--text);">
+        <input type="checkbox" id="sCopyright" checked style="width:auto;" /> © Enable Copyright Shield (No Download / Watermark)
+      </label>
+      <button class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="createShop()">Publish</button>
+      <button class="btn" style="width:100%;margin-top:6px;background:transparent;color:var(--muted);" onclick="closeModal('postModal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Orders Modal -->
+  <div id="ordersModal" class="modal-bg">
+    <div class="modal">
+      <h3>📦 My Escrow Orders</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        ပစ္စည်း/ဝန်ဆောင်မှု ရရှိပြီးပါက Confirm နှိပ်ပါ။ မနှိပ်ပါက <strong>48 နာရီပြည့်လျှင် အလိုအလျောက် Release</strong> ဖြစ်ပါမည်။
+      </p>
+      <div id="ordersList"></div>
+      <button class="btn" style="width:100%;margin-top:8px;background:transparent;color:var(--muted);" onclick="closeModal('ordersModal')">Close</button>
+    </div>
+  </div>
+
+  <!-- Shop Detail: Motion Logo + DRM + Rating & Review + Escrow -->
+  <div id="shopModal" class="modal-bg">
+    <div class="modal">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div id="smLogoFrame" class="logo-frame">MM</div>
+        <div style="flex:1;">
+          <h3 id="smTitle" style="margin:0;">Shop</h3>
+          <span id="smBadge"></span>
+        </div>
+      </div>
+      <p id="smDesc" style="font-size:13px;color:var(--muted);margin-top:8px;"></p>
+
+      <div class="drm-viewer" id="drmBox">
+        <div class="drm-watermark" id="drmWatermark">MM HUB PROTECTED</div>
+        <div style="position:relative;z-index:2;" id="drmContentArea"></div>
+      </div>
+
+      <h4 style="font-size:14px;margin-top:14px;">⭐ Rate & Review this Shop</h4>
+      <div class="stars" id="starBox">
+        <span onclick="setStar(1)">★</span><span onclick="setStar(2)">★</span>
+        <span onclick="setStar(3)">★</span><span onclick="setStar(4)">★</span><span onclick="setStar(5)">★</span>
+      </div>
+      <textarea id="rComment" rows="2" placeholder="သင့်အတွေ့အကြုံ / Review စာသား ရေးပါ..."></textarea>
+      <button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="submitRating()">Submit Rating & Review</button>
+      <div id="reviewList"></div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+      <h4 style="font-size:14px;">🛡️ Escrow Checkout (48h Auto-Release)</h4>
+      <label>Item / Content to Buy or Unlock</label><input id="eItem" type="text" />
+      <label>Amount (MMK)</label><input id="eAmount" type="number" min="0" value="5000" oninput="updateEscrowCalc()" />
+      <label style="display:flex;align-items:center;gap:8px;color:var(--text);">
+        <input type="checkbox" id="eUsePoints" onchange="updateEscrowCalc()" style="width:auto;" />
+        💎 Redeem Points as Discount (<span id="availPts">0</span> pts = <span id="availMMK">0</span> MMK)
+      </label>
+      <div class="calc-box" id="escrowCalc"></div>
+      <div class="pay-tabs">
+        <button class="pay-tab kpay active" id="eKpay" onclick="setEscrowPay('kpay')">KBZPay</button>
+        <button class="pay-tab wave" id="eWave" onclick="setEscrowPay('wavepay')">WavePay</button>
+      </div>
+      <label>Payment Ref No.</label><input id="eRef" placeholder="KBZPay / WavePay Transaction ID" />
+      <label>Upload Payment Slip (Screenshot)</label>
+      <input id="eSlip" type="file" accept="image/*" onchange="previewSlip(this, 'eSlipImg')" />
+      <img id="eSlipImg" class="slip-preview" />
+      <button class="btn btn-green" style="width:100%;margin-top:10px;" onclick="createEscrow()">Pay via Escrow & Unlock</button>
+      <button class="btn" style="width:100%;margin-top:6px;background:transparent;color:var(--muted);" onclick="closeModal('shopModal')">Close</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/config.js"></script>
+  <script>
+    const CFG = window.MM_CONFIG || {};
+    let MODE = 'login', ACTIVE_CAT = 'all', ACTIVE_SHOP = null, STAR = 5;
+    let PAY_METHOD = 'kpay', ESCROW_PAY = 'kpay', SELECTED_PLAN = null;
+    let PLAN_SLIP = '', ESCROW_SLIP = '';
+    let LOGO_DATA = '', LOGO_TYPE = 'none', LOGO_SIZE_MB = 0;
+
+    let USER = JSON.parse(localStorage.getItem('mm_user_v4') || 'null');
+    let CATEGORIES = JSON.parse(localStorage.getItem('mm_cats_v4') || 'null') || CFG.defaultCategories || [];
+    let SHOPS = JSON.parse(localStorage.getItem('mm_shops_v4') || '[]');
+    let RATINGS = JSON.parse(localStorage.getItem('mm_ratings_v4') || '{}');
+    let ESCROWS = JSON.parse(localStorage.getItem('mm_escrows_v4') || '[]');
+    let UPGRADES = JSON.parse(localStorage.getItem('mm_upgrades_v4') || '[]');
+    let UNLOCKS = JSON.parse(localStorage.getItem('mm_unlocks_v4') || '[]');
+    let POINTS = Number(localStorage.getItem('mm_points_v4') || '0');
+    let USED_MB = Number(localStorage.getItem('mm_used_mb_v4') || '0');
+
+    document.addEventListener('visibilitychange', () => {
+      const box = document.getElementById('drmBox');
+      if (box) box.classList.toggle('blur-protect', document.hidden);
+    });
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && ['s', 'S', 'p', 'P'].includes(e.key)) {
+        e.preventDefault(); toast('Download/Print ကို ပိတ်ထားပါသည်');
+      }
+    });
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 2800);
+    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function getPlan() {
+      const pid = (USER && USER.planId) || 'free';
+      return (CFG.plans && CFG.plans[pid]) || CFG.plans.free;
+    }
+    function previewSlip(input, imgId) {
+      const f = input.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (e) => {
+        const img = document.getElementById(imgId);
+        img.src = e.target.result; img.style.display = 'block';
+        if (imgId === 'planSlipImg') PLAN_SLIP = f.name;
+        if (imgId === 'eSlipImg') ESCROW_SLIP = f.name;
+      };
+      r.readAsDataURL(f);
+    }
+    function handleLogoUpload(input) {
+      const f = input.files[0];
+      if (!f) return;
+      const plan = getPlan();
+      const sizeMB = f.size / (1024 * 1024);
+      if (sizeMB > (plan.maxLogoMB || 1)) {
+        toast(`Logo file size limit (${plan.maxLogoMB || 1} MB) ကျော်နေပါသည်`);
+        input.value = ''; return;
+      }
+      LOGO_SIZE_MB = Number(sizeMB.toFixed(2));
+      LOGO_TYPE = f.type.startsWith('video/') ? 'video' : (f.type === 'image/gif' ? 'gif' : 'image');
+      const r = new FileReader();
+      r.onload = (e) => { LOGO_DATA = e.target.result; updateLogoPreview(); };
+      r.readAsDataURL(f);
+    }
+    function renderLogoContent(frameEl, data, type, motion, fallbackName) {
+      const cls = ['logo-frame'];
+      if (motion && motion !== 'none') cls.push('motion-' + motion);
+      frameEl.className = cls.join(' ');
+      if (!data) {
+        frameEl.innerHTML = (fallbackName || 'MM').slice(0, 2).toUpperCase();
+        return;
+      }
+      if (type === 'video') {
+        frameEl.innerHTML = `<video src="${data}" autoplay loop muted playsinline></video>`;
+      } else {
+        frameEl.innerHTML = `<img src="${data}" alt="Shop Logo" />`;
+      }
+    }
+    function updateLogoPreview() {
+      const motion = document.getElementById('sLogoMotion').value;
+      const name = document.getElementById('sName').value || 'MM';
+      renderLogoContent(document.getElementById('logoPreviewFrame'), LOGO_DATA, LOGO_TYPE, motion, name);
+    }
+
+    function init() {
+      document.getElementById('appName').textContent = CFG.appName || 'MM Hub';
+      renderHeader(); renderCategories(); renderAllSections();
+    }
+    function renderHeader() {
+      document.getElementById('ptsDisplay').textContent = POINTS.toFixed(2);
+      document.getElementById('authBtn').textContent = USER ? USER.username + ' (Logout)' : 'Sign In';
+    }
+    function renderCategories() {
+      const all = [{ id: 'all', name: 'All', icon: '✨' }, ...CATEGORIES];
+      document.getElementById('catGrid').innerHTML = all.map(c => `
+        <button class="cat-item ${ACTIVE_CAT === c.id ? 'active' : ''}" onclick="ACTIVE_CAT='${c.id}';renderCategories();renderAllSections();">
+          <div class="cat-icon">${c.icon}</div><span class="cat-label">${c.name}</span>
+        </button>
+      `).join('');
+    }
+    function fillCategorySelect() {
+      document.getElementById('sCat').innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+    }
+    function shopCardHTML(s) {
+      const catObj = CATEGORIES.find(c => c.id === s.category) || { name: s.category, icon: '📦' };
+      const rs = (RATINGS[s.id] || []).filter(r => !r.hidden);
+      const avg = rs.length ? (rs.reduce((a,b) => a+b.score, 0) / rs.length).toFixed(1) : 'New';
+      const unlocked = s.access === 'free' || (USER && UNLOCKS.includes(USER.email + ':' + s.id));
+      const badgeHTML = s.badge === 'Diamond'
+        ? '<span class="b-diamond">💎 Diamond</span>'
+        : s.badge === 'Verified'
+        ? '<span class="b-verified">✅ Verified</span>' : '';
+      const motionCls = s.logoMotion && s.logoMotion !== 'none' ? 'motion-' + s.logoMotion : '';
+      const logoInner = s.logoData
+        ? (s.logoType === 'video' ? `<video src="${s.logoData}" autoplay loop muted playsinline></video>` : `<img src="${s.logoData}" alt="${s.name}" />`)
+        : s.name.slice(0,2).toUpperCase();
+      return `<article class="shop-card">
+        <div class="shop-top">
+          <div class="logo-frame ${motionCls}">${logoInner}</div>
+          <div class="badge-row">
+            ${badgeHTML}
+            ${s.access === 'free' ? '<span class="b-free">Free</span>' : `<span class="b-paid">🔒 ${Number(s.price||0).toLocaleString()} MMK</span>`}
+            ${s.copyright ? '<span class="b-drm">©</span>' : ''}
+          </div>
+        </div>
+        <h3>${s.name}</h3>
+        <div style="font-size:12px;color:var(--muted);">${catObj.icon} ${catObj.name} • ⭐ ${avg} (${rs.length}) • 🔥 ${s.sales || 0} sold</div>
+        <p style="font-size:13px;color:var(--muted);">${s.access === 'paid_preview' && !unlocked ? 'Preview: ' + (s.preview || 'Locked content — pay to unlock') : (s.description || '')}</p>
+        <button class="btn btn-soft" style="margin-top:auto;" onclick="openShop('${s.id}')">${s.access === 'paid_preview' && !unlocked ? 'Preview & Unlock' : 'ကြည့်မည် / Review / Escrow'}</button>
+      </article>`;
+    }
+
+    function renderAllSections() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const matchSearch = (s) => {
+        const catObj = CATEGORIES.find(c => c.id === s.category);
+        return !q || `${s.name} ${s.description || ''} ${catObj ? catObj.name : ''}`.toLowerCase().includes(q);
+      };
+      const bestVerified = SHOPS
+        .filter(s => (s.badge === 'Verified' || s.badge === 'Diamond') && matchSearch(s) && (ACTIVE_CAT === 'all' || s.category === ACTIVE_CAT))
+        .sort((a, b) => (b.sales || 0) - (a.sales || 0));
+      document.getElementById('bestSellerGrid').innerHTML = bestVerified.length
+        ? bestVerified.map(shopCardHTML).join('')
+        : `<div class="empty-state">Best Selling တွင် <strong>Verified / Diamond Badge</strong> ရှိသော ဆိုင်များသာ အလိုအလျောက် ဖော်ပြပါမည်။</div>`;
+
+      const catsToShow = ACTIVE_CAT === 'all' ? CATEGORIES : CATEGORIES.filter(c => c.id === ACTIVE_CAT);
+      let sectionsHTML = '';
+      catsToShow.forEach(c => {
+        const list = SHOPS.filter(s => s.category === c.id && matchSearch(s));
+        if (!list.length && ACTIVE_CAT === 'all') return;
+        sectionsHTML += `
+          <div class="sec-head">
+            <h2>${c.icon} ${c.name}</h2>
+            <span style="font-size:12px;color:var(--muted);">${list.length} items</span>
+          </div>
+          <section class="shop-grid">
+            ${list.length ? list.map(shopCardHTML).join('') : `<div class="empty-state">${c.name} ကဏ္ဍတွင် ဆိုင်/ပစ္စည်း မရှိသေးပါ။</div>`}
+          </section>`;
+      });
+      if (!sectionsHTML) {
+        sectionsHTML = `<div class="empty-state" style="margin-top:16px;"><h3>No Items Yet</h3><p><strong>+ Post</strong> ကိုနှိပ်ပြီး Motion Logo နှင့်အတူ ဆိုင်/ပစ္စည်း တင်လိုက်ပါ။</p></div>`;
+      }
+      document.getElementById('autoCategorySections').innerHTML = sectionsHTML;
+    }
+
+    function handleAuthClick() {
+      if (USER) { USER = null; localStorage.removeItem('mm_user_v4'); renderHeader(); toast('Logged out'); }
+      else openModal('authModal');
+    }
+    function toggleAuthMode() {
+      MODE = MODE === 'login' ? 'signup' : 'login';
+      document.getElementById('authTitle').textContent = MODE === 'login' ? 'Sign In' : 'Sign Up (User Only)';
+      document.getElementById('signupWrap').style.display = MODE === 'signup' ? 'block' : 'none';
+      document.getElementById('authSubmit').textContent = MODE === 'login' ? 'Sign In' : 'Create Account';
+      document.getElementById('authSwitch').textContent = MODE === 'login' ? 'Create Account (Sign Up)' : 'Already have an account';
+    }
+    function submitAuth() {
+      const email = document.getElementById('uEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('uPass').value;
+      const username = document.getElementById('uName').value.trim() || email.split('@')[0];
+      if (!email.includes('@') || pass.length < 6) return toast('Email အမှန်နှင့် Password ၆ လုံးအထက် ဖြည့်ပါ');
+      USER = { id: 'u_' + Date.now(), username, email, role: 'user', planId: 'free', badge: '' };
+      localStorage.setItem('mm_user_v4', JSON.stringify(USER));
+      closeModal('authModal'); renderHeader(); toast('Welcome, ' + USER.username + '!');
+    }
+    function togglePaidFields() {
+      document.getElementById('paidFields').style.display = document.getElementById('sAccess').value === 'paid_preview' ? 'block' : 'none';
+    }
+    function openPostModal() {
+      if (!USER) return openModal('authModal');
+      fillCategorySelect();
+      LOGO_DATA = ''; LOGO_TYPE = 'none'; LOGO_SIZE_MB = 0;
+      document.getElementById('sLogoFile').value = '';
+      updateLogoPreview();
+      const plan = getPlan();
+      document.getElementById('quotaNotice').innerHTML =
+        `Plan: <strong>${plan.name}</strong> • Storage Used: <strong>${USED_MB} MB / ${plan.id === 'free' ? '50 MB' : 'Expanded'}</strong>`;
+      openModal('postModal');
+    }
+    function createShop() {
+      const plan = getPlan();
+      const extraMB = Math.max(0, Number(document.getElementById('sSizeMB').value || 0));
+      const totalMB = extraMB + LOGO_SIZE_MB;
+      if (USED_MB + totalMB > plan.storageLimitMB) {
+        toast('Storage limit ကျော်နေပါသည်။ Paid Plan သို့ Upgrade လုပ်ပါ။');
+        closeModal('postModal'); return openModal('planModal');
+      }
+      const name = document.getElementById('sName').value.trim();
+      if (name.length < 2) return toast('အမည် ထည့်ပါ');
+      USED_MB += totalMB; localStorage.setItem('mm_used_mb_v4', String(USED_MB));
+      const access = document.getElementById('sAccess').value;
+      SHOPS.unshift({
+        id: 's_' + Date.now(), ownerId: USER.id, name,
+        category: document.getElementById('sCat').value,
+        logoData: LOGO_DATA, logoType: LOGO_TYPE, logoMotion: document.getElementById('sLogoMotion').value,
+        access,
+        price: access === 'paid_preview' ? Number(document.getElementById('sPrice').value || 0) : 0,
+        preview: document.getElementById('sPreview').value.trim(),
+        description: document.getElementById('sDesc').value.trim(),
+        badge: USER.badge || '',
+        sales: 0,
+        copyright: document.getElementById('sCopyright').checked
+      });
+      localStorage.setItem('mm_shops_v4', JSON.stringify(SHOPS));
+      closeModal('postModal'); renderAllSections(); toast('Published with Motion Logo!');
+    }
+    function selectPlan(planId, amount) {
+      if (!USER) { closeModal('planModal'); return openModal('authModal'); }
+      SELECTED_PLAN = { planId, amount };
+      document.getElementById('planPayBox').style.display = 'block';
+    }
+    function setPayMethod(m) {
+      PAY_METHOD = m;
+      document.getElementById('ptKpay').classList.toggle('active', m === 'kpay');
+      document.getElementById('ptWave').classList.toggle('active', m === 'wavepay');
+    }
+    function submitPlanUpgrade() {
+      const ref = document.getElementById('planRef').value.trim();
+      if (!ref || !SELECTED_PLAN) return toast('Payment Ref No. ထည့်ပါ');
+      UPGRADES.unshift({ user: USER.email, plan: SELECTED_PLAN.planId, amount: SELECTED_PLAN.amount, method: PAY_METHOD, ref, slip: PLAN_SLIP || 'none', status: 'pending' });
+      localStorage.setItem('mm_upgrades_v4', JSON.stringify(UPGRADES));
+      closeModal('planModal'); toast('Upgrade request + Slip sent to Admin!');
+    }
+    function claimDailyAd() {
+      if (!USER) return openModal('authModal');
+      const today = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem('mm_last_claim_' + USER.email) === today) return toast('ဒီနေ့အတွက် ကြော်ငြာ Point ယူပြီးပါပြီ');
+      POINTS += Number(CFG.dailyAdReward || 0.01);
+      localStorage.setItem('mm_points_v4', POINTS.toFixed(2));
+      localStorage.setItem('mm_last_claim_' + USER.email, today);
+      renderHeader(); toast('+0.01 Point added!');
+    }
+    function openShop(id) {
+      ACTIVE_SHOP = SHOPS.find(s => s.id === id);
+      if (!ACTIVE_SHOP) return;
+      renderLogoContent(document.getElementById('smLogoFrame'), ACTIVE_SHOP.logoData, ACTIVE_SHOP.logoType, ACTIVE_SHOP.logoMotion, ACTIVE_SHOP.name);
+      document.getElementById('smTitle').textContent = ACTIVE_SHOP.name;
+      document.getElementById('smBadge').innerHTML = ACTIVE_SHOP.badge === 'Diamond' ? '<span class="b-diamond">💎 Diamond</span>' : ACTIVE_SHOP.badge === 'Verified' ? '<span class="b-verified">✅ Verified</span>' : '';
+      const unlocked = ACTIVE_SHOP.access === 'free' || (USER && UNLOCKS.includes(USER.email + ':' + ACTIVE_SHOP.id));
+      document.getElementById('smDesc').textContent = unlocked ? (ACTIVE_SHOP.description || '') : ('Preview Only: ' + (ACTIVE_SHOP.preview || 'Full content locked.'));
+      document.getElementById('drmWatermark').textContent = USER ? `${USER.email} • MM HUB` : 'MM HUB PROTECTED';
+      document.getElementById('drmContentArea').innerHTML = unlocked
+        ? `<div style="font-size:13px;font-weight:700;color:#6ee7b7;">🔓 Full Protected Content Unlocked</div><small style="opacity:0.85;">No Download • Watermark Active • Platform Only</small>`
+        : `<div style="font-size:13px;font-weight:700;color:#fda4af;">🔒 Preview Mode Only</div><div style="font-size:12px;margin:4px 0;">${ACTIVE_SHOP.preview || '15s Teaser Preview'}</div><small style="opacity:0.85;">Pay ${Number(ACTIVE_SHOP.price||0).toLocaleString()} MMK via Escrow below to unlock full view.</small>`;
+      document.getElementById('eItem').value = ACTIVE_SHOP.name + (ACTIVE_SHOP.access === 'paid_preview' ? ' (Unlock)' : '');
+      document.getElementById('eAmount').value = ACTIVE_SHOP.price > 0 ? ACTIVE_SHOP.price : 10000;
+      document.getElementById('availPts').textContent = POINTS.toFixed(0);
+      document.getElementById('availMMK').textContent = (Math.floor(POINTS) * (CFG.pointValueMMK || 10)).toLocaleString();
+      document.getElementById('rComment').value = '';
+      setStar(5); renderReviews(); updateEscrowCalc(); openModal('shopModal');
+    }
+    function setStar(n) { STAR = n; document.querySelectorAll('#starBox span').forEach((el, i) => el.classList.toggle('on', i < n)); }
+    function submitRating() {
+      if (!USER) return openModal('authModal');
+      const comment = document.getElementById('rComment').value.trim();
+      const verifiedBuyer = ESCROWS.some(e => e.buyer === USER.email && e.shopId === ACTIVE_SHOP.id);
+      RATINGS[ACTIVE_SHOP.id] = RATINGS[ACTIVE_SHOP.id] || [];
+      RATINGS[ACTIVE_SHOP.id].unshift({
+        id: 'rv_' + Date.now(), user: USER.username, score: STAR, comment,
+        verifiedBuyer, hidden: false, date: new Date().toISOString().slice(0, 10)
+      });
+      localStorage.setItem('mm_ratings_v4', JSON.stringify(RATINGS));
+      document.getElementById('rComment').value = '';
+      renderReviews(); renderAllSections(); toast('Rating & Review submitted!');
+    }
+    function renderReviews() {
+      const list = (RATINGS[ACTIVE_SHOP.id] || []).filter(r => !r.hidden);
+      document.getElementById('reviewList').innerHTML = list.length
+        ? list.map(r => `<div class="review-item">
+            <strong>${r.user}</strong> ${r.verifiedBuyer ? '<span class="buyer-tag">Verified Buyer</span>' : ''} • ⭐ ${r.score}/5 <span style="float:right;color:var(--muted);">${r.date}</span>
+            <p style="margin-top:4px;color:var(--text);">${r.comment || '(No comment)'}</p>
+          </div>`).join('')
+        : '<div style="font-size:12px;color:var(--muted);margin-top:8px;">Review မရှိသေးပါ။ ပထမဆုံး Review ရေးပေးပါ။</div>';
+    }
+    function setEscrowPay(m) {
+      ESCROW_PAY = m;
+      document.getElementById('eKpay').classList.toggle('active', m === 'kpay');
+      document.getElementById('eWave').classList.toggle('active', m === 'wavepay');
+    }
+    function updateEscrowCalc() {
+      const amt = Math.max(0, Number(document.getElementById('eAmount')?.value || 0));
+      const usePts = document.getElementById('eUsePoints')?.checked;
+      const maxDiscount = Math.floor(POINTS) * (CFG.pointValueMMK || 10);
+      const discount = usePts ? Math.min(amt, maxDiscount) : 0;
+      const ptsUsed = Math.ceil(discount / (CFG.pointValueMMK || 10));
+      const finalPay = amt - discount;
+      const fee = amt * (CFG.sellerFeeRate || 0.02);
+      const ptsEarned = (finalPay / 1000) * (CFG.pointsPer1000MMK || 10);
+      document.getElementById('escrowCalc').innerHTML =
+        `Price: <strong>${amt.toLocaleString()} MMK</strong>` + (discount > 0 ? ` | Discount (-${ptsUsed} pts): <strong style="color:#047857;">-${discount.toLocaleString()} MMK</strong>` : '') + `<br/>` +
+        `Final Pay: <strong>${finalPay.toLocaleString()} MMK</strong> • Earn: <strong>+${ptsEarned.toFixed(2)} pts</strong><br/>` +
+        `Platform Fee (Seller 2%): <strong>${fee.toLocaleString()} MMK</strong> • Auto-Release: <strong>48 hrs</strong>`;
+    }
+    function createEscrow() {
+      if (!USER) return openModal('authModal');
+      const item = document.getElementById('eItem').value.trim();
+      const amt = Math.max(0, Number(document.getElementById('eAmount').value || 0));
+      const ref = document.getElementById('eRef').value.trim();
+      if (!item || amt <= 0 || !ref) return toast('ပစ္စည်းအမည်၊ ပမာဏနှင့် Payment Ref ဖြည့်ပါ');
+      const usePts = document.getElementById('eUsePoints').checked;
+      const maxDiscount = Math.floor(POINTS) * (CFG.pointValueMMK || 10);
+      const discount = usePts ? Math.min(amt, maxDiscount) : 0;
+      const ptsUsed = Math.ceil(discount / (CFG.pointValueMMK || 10));
+      const finalPay = amt - discount;
+      const fee = amt * (CFG.sellerFeeRate || 0.02);
+      const ptsEarned = (finalPay / 1000) * (CFG.pointsPer1000MMK || 10);
+      const releaseAt = Date.now() + (CFG.escrowAutoReleaseHours || 48) * 3600 * 1000;
+      ESCROWS.unshift({
+        id: 'esc_' + Date.now(), buyer: USER.email, shopId: ACTIVE_SHOP.id, shop: ACTIVE_SHOP.name,
+        item, amount: amt, discount, finalPay, fee, sellerNet: amt - fee, points: ptsEarned,
+        method: ESCROW_PAY, ref, slip: ESCROW_SLIP || 'none', releaseAt, status: 'held', dispute: ''
+      });
+      localStorage.setItem('mm_escrows_v4', JSON.stringify(ESCROWS));
+      POINTS = Math.max(0, POINTS - ptsUsed) + ptsEarned;
+      localStorage.setItem('mm_points_v4', POINTS.toFixed(2));
+      if (ACTIVE_SHOP.access === 'paid_preview') {
+        const key = USER.email + ':' + ACTIVE_SHOP.id;
+        if (!UNLOCKS.includes(key)) { UNLOCKS.push(key); localStorage.setItem('mm_unlocks_v4', JSON.stringify(UNLOCKS)); }
+      }
+      ACTIVE_SHOP.sales = (ACTIVE_SHOP.sales || 0) + 1;
+      localStorage.setItem('mm_shops_v4', JSON.stringify(SHOPS));
+      renderHeader(); renderAllSections(); closeModal('shopModal');
+      toast(`Escrow Held! Unlocked & +${ptsEarned.toFixed(2)} pts.`);
+    }
+    function renderOrders() {
+      const box = document.getElementById('ordersList');
+      const mine = USER ? ESCROWS.filter(e => e.buyer === USER.email) : [];
+      if (!mine.length) { box.innerHTML = '<div class="empty-state">No escrow orders yet.</div>'; return; }
+      box.innerHTML = mine.map(e => {
+        const hrsLeft = Math.max(0, Math.ceil((e.releaseAt - Date.now()) / 3600000));
+        return `<div class="order-item">
+          <div>
+            <strong>${e.item}</strong> (${Number(e.finalPay).toLocaleString()} MMK via ${e.method})<br/>
+            <small style="color:var(--muted);">Status: <b>${e.status}</b> • Auto-release in: <b>${hrsLeft}h</b></small>
+          </div>
+          ${e.status === 'held' ? `
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-green" style="padding:6px 10px;font-size:11px;" onclick="confirmOrder('${e.id}')">Confirm</button>
+              <button class="btn btn-red" style="padding:6px 10px;font-size:11px;" onclick="disputeOrder('${e.id}')">Dispute</button>
+            </div>` : ''}
+        </div>`;
+      }).join('');
+    }
+    function confirmOrder(id) {
+      const o = ESCROWS.find(e => e.id === id);
+      if (o) { o.status = 'completed'; localStorage.setItem('mm_escrows_v4', JSON.stringify(ESCROWS)); renderOrders(); toast('Order completed & funds released!'); }
+    }
+    function disputeOrder(id) {
+      const reason = prompt('ပြဿနာ / Report အကြောင်းအရင်း ရေးပါ:');
+      if (!reason) return;
+      const o = ESCROWS.find(e => e.id === id);
+      if (o) { o.status = 'disputed'; o.dispute = reason; localStorage.setItem('mm_escrows_v4', JSON.stringify(ESCROWS)); renderOrders(); toast('Dispute sent to Admin!'); }
+    }
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+    init();
+  </script>
+</body>
+</html>
